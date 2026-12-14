@@ -1,83 +1,108 @@
+from pathlib import Path
 from mcp.server.fastmcp import FastMCP
-from mcp.server.transport_security import TransportSecuritySettings
-from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
-from starlette.types import ASGIApp, Receive, Scope, Send
-import hmac
-import os
 
-MCP_API_TOKEN = os.environ.get("MCP_API_TOKEN")
-RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+ROOT = Path(__file__).resolve().parent.parent
 
 mcp = FastMCP(
-    "my-mcp-server",
-    stateless_http=True,
-    transport_security=TransportSecuritySettings(
-        enable_dns_rebinding_protection=bool(RENDER_EXTERNAL_HOSTNAME),
-        allowed_hosts=[RENDER_EXTERNAL_HOSTNAME] if RENDER_EXTERNAL_HOSTNAME else [],
-    ),
+    "GitHub Codespaces MCP",import urllib.request
+    import urllib.error
+    import JSON
+    host="0.0.0.0",
+    port=8000
 )
 
-
-# Add tools below. The docstring is surfaced to LLMs as the tool description.
-# Type hints define the JSON schema for parameters.
 @mcp.tool()
-def hello(name: str) -> str:
-    """Say hello to someone."""
-    return f"Hello, {name}!"
+def ping() -> str:
+    """Verifica se o servidor MCP está funcionando."""
+    return "Servidor MCP conectado e funcionando!"
 
+@mcp.tool()
+def list_files(path: str = ".") -> list[str]:
+    """Lista arquivos do repositório."""
+    target = (ROOT / path).resolve()
 
-# custom_route bypasses auth — use only for public endpoints
-@mcp.custom_route("/health", methods=["GET"])
-async def health(request: Request) -> Response:
-    return JSONResponse({"status": "ok"})
+    if not target.is_relative_to(ROOT):
+        raise ValueError("Caminho não permitido.")
 
+    ignored = {".git", ".venv", "__pycache__"}
+    results = []
 
-# Simple bearer token auth. For multi-user or production setups,
-# consider upgrading to the MCP SDK's built-in OAuth 2.1 support.
-class BearerAuthMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
-        self.app = app
+    for item in target.rglob("*"):
+        if any(part in ignored for part in item.parts):
+            continue
+        if item.is_file():
+            results.append(str(item.relative_to(ROOT)))
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if scope["type"] != "http" or scope["path"] == "/health":
-            await self.app(scope, receive, send)
-            return
+        if len(results) >= 200:
+            break
 
-        headers = dict(scope.get("headers", []))
-        auth = headers.get(b"authorization", b"").decode()
-        # constant-time comparison to prevent timing side-channel attacks
-        if hmac.compare_digest(auth, f"Bearer {MCP_API_TOKEN}"):
-            await self.app(scope, receive, send)
-            return
+    return results
 
-        response = JSONResponse(
-            {
-                "jsonrpc": "2.0",
-                "error": {"code": -32001, "message": "Unauthorized"},
-                "id": None,
-            },
-            status_code=401,
+@mcp.tool()
+def read_file(path: str) -> str:
+    """Lê um arquivo de texto do repositório."""
+    target = (ROOT / path).resolve()
+
+    if not target.is_relative_to(ROOT):
+        raise ValueError("Caminho não permitido.")
+
+    if not target.is_file():
+        raise FileNotFoundError("Arquivo não encontrado.")
+
+    if target.name.lower() in {
+        ".env", "secrets.json", "credentials.json"
+    }:
+                raise ValueError("Arquivo protegido.")
+        
+
+    if target.stat().st_size > 150000:
+        raise ValueError("Arquivo muito grande.")
+
+    return target.read_text(encoding="utf-8")
+
+CODESPACES_EXECUTOR_URL = os.environ.get(
+    "CODESPACES_EXECUTOR_URL", ""
+    ).rstrip("/")
+
+    CODESPACES_EXECUTOR_TOKEN = os.environ.get(
+        "CODESPACES_EXECUTOR_TOKEN", ""
         )
-        await response(scope, receive, send)
 
 
-def create_app():
-    app = mcp.streamable_http_app()
-    # When no token is set (local dev), auth is disabled entirely
-    if MCP_API_TOKEN:
-        app.add_middleware(BearerAuthMiddleware)
-    return app
+        @mcp.tool()
+        def executar_no_codespaces(url: str) -> str:
+            """Envia um repositório GitHub ao executor Python no Codespaces."""
 
+                if not CODESPACES_EXECUTOR_URL:
+                        return "Erro: CODESPACES_EXECUTOR_URL não configurada."
 
-if __name__ == "__main__":
-    import uvicorn
+                            if not CODESPACES_EXECUTOR_TOKEN:
+                                    return "Erro: CODESPACES_EXECUTOR_TOKEN não configurado."
 
-    if not MCP_API_TOKEN:
-        print(
-            "WARNING: MCP_API_TOKEN is not set."
-            " The server is running without authentication."
-        )
+                                        if not url.startswith("https://github.com/"):
+                                                return "Erro: informe uma URL HTTPS do GitHub."
 
-    port = int(os.environ.get("PORT", 10000))
-    uvicorn.run(create_app(), host="0.0.0.0", port=port)
+                                                    payload = json.dumps({"url": url}).encode("utf-8")
+
+                                                        request = urllib.request.Request(
+                                                                CODESPACES_EXECUTOR_URL + "/execute",
+                                                                        data=payload,
+                                                                                headers={
+                                                                                            "Content-Type": "application/json",
+                                                                                                        "Authorization": "Bearer " + CODESPACES_EXECUTOR_TOKEN
+                                                                                                                },
+                                                                                                                        method="POST"
+                                                                                                                            )
+
+                                                                                                                                try:
+                                                                                                                                        with urllib.request.urlopen(request, timeout=150) as response:
+                                                                                                                                                    return response.read().decode("utf-8")
+
+                                                                                                                                                        except urllib.error.HTTPError as error:
+                                                                                                                                                                return "Erro HTTP: " + str(error.code) + "\n" + error.read().decode()
+
+                                                                                                                                                                    except Exception as error:
+                                                                                                                                                                            return "Falha na comunicação com Codespaces: " + str(error)
+                                                                                                                                                                            if __name__ == "__main__":
+                                                                                                                                                                                    mcp.run(transport="streamable-http")
+                                                                                                                                                                                    
