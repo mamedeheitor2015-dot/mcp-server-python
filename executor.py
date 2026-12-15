@@ -17,11 +17,11 @@ def _token():
 
 
 TOKEN = _token()
+if len(TOKEN) < 20: raise SystemExit("Token ausente ou curto")
 PORT = 8000
 TIMEOUT = 120
 
 print("\nTOKEN DO EXECUTOR:")
-print(TOKEN)
 print("\nGuarde esse token em local seguro.\n")
 
 class Handler(BaseHTTPRequestHandler):
