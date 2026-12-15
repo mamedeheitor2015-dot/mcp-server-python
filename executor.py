@@ -8,7 +8,15 @@ import tempfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-TOKEN = secrets.token_urlsafe(32)
+def _token():
+    f = Path.home() / ".executor_token"
+    if not f.is_file():
+        f.write_text(secrets.token_urlsafe(32))
+        f.chmod(0o600)
+    return f.read_text().strip()
+
+
+TOKEN = _token()
 PORT = 8000
 TIMEOUT = 120
 
@@ -85,6 +93,13 @@ class Handler(BaseHTTPRequestHandler):
                     None
                 )
 
+                aqui = Path(__file__).resolve().parent
+                if (entry is None and (folder / "scripts" / "scrape.py").is_file()
+                        and (aqui / "run_google_maps.py").is_file()):
+                    entry = folder / "run.py"
+                    shutil.copy(aqui / "run_google_maps.py", entry)
+                    if (aqui / "run_config.json").is_file():
+                        shutil.copy(aqui / "run_config.json", folder / "run_config.json")
                 if entry is None:
                     return self.send_json(400, {
                         "erro": "Não encontrei main.py, app.py, run.py ou bot.py"
