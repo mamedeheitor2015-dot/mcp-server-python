@@ -1,15 +1,17 @@
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.paren
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+import os
+import json
+import urllib.request
+import urllib.error
 
-mcp = FastMCP(
-    "GitHub Codespaces MCP",import urllib.request
-    import urllib.error
-    import JSON
-    host="0.0.0.0",
-    port=8000
-)
+ROOT = Path(__file__).resolve().parent
+
+mcp = FastMCP("GitHub Codespaces MCP")
 
 @mcp.tool()
 def ping() -> str:
