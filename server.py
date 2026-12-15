@@ -85,7 +85,7 @@ def executar_no_codespaces(url: str) -> str:
         data=payload,
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {CODESPACES_EXECUTOR_TOKEN}",
+            "Authorization": f"Bearer {CODESPACES_EXECUTOR_TOKEN.strip()}",
         },
         method="POST",
     )
