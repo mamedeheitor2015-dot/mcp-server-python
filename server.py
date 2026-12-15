@@ -60,46 +60,44 @@ def read_file(path: str) -> str:
     return target.read_text(encoding="utf-8")
 
 CODESPACES_EXECUTOR_URL = os.environ.get(
-"CODESPACES_EXECUTOR_URL", ""
-    ).rstrip("/")
+    "CODESPACES_EXECUTOR_URL", ""
+).rstrip("/")
 
 CODESPACES_EXECUTOR_TOKEN = os.environ.get(
-"CODESPACES_EXECUTOR_TOKEN", ""
-        )                                                                                                                                                                   if __name__ == "__main__":
+    "CODESPACES_EXECUTOR_TOKEN", ""
+)
 @mcp.tool()
 def executar_no_codespaces(url: str) -> str:
     """Envia um repositório GitHub ao executor Python no Codespaces."""
-    
-        if not CODESPACES_EXECUTOR_URL:
-                return "Erro: URL do executor não configurada."
-                
-                    if not CODESPACES_EXECUTOR_TOKEN:
-                            return "Erro: token do executor não configurado."
-                            
-                                if not url.startswith("https://github.com/"):
-                                        return "Erro: informe uma URL HTTPS do GitHub."
-                                        
-                                            payload = json.dumps({"url": url}).encode("utf-8")
-                                            
-                                                request = urllib.request.Request(
-                                                        CODESPACES_EXECUTOR_URL + "/execute",
-                                                                data=payload,
-                                                                        headers={
-                                                                                    "Content-Type": "application/json",
-                                                                                                "Authorization": "Bearer " + CODESPACES_EXECUTOR_TOKEN
-                                                                                                        },
-                                                                                                                method="POST"
-                                                                                                                    )
-                                                                                                                    
-                                                                                                                        try:
-                                                                                                                                with urllib.request.urlopen(request, timeout=150) as response:
-                                                                                                                                            return response.read().decode("utf-8")
-                                                                                                                                            
-                                                                                                                                                except urllib.error.HTTPError as error:
-                                                                                                                                                        return "Erro HTTP: " + str(error.code)
-                                                                                                                                                        
-                                                                                                                                                            except Exception as error:
-                                                                                                                                                                    return "Erro de comunicação: " + str(error)
-                                                                                                                                                                                                                                                                                                                                                    mcp.run(transport="streamable-http")
-                                                                                                                                                                if __name__ == "__main__":
-                                                                                                                                                                        mcp.run(transport="streamable-http")                    
+    if not CODESPACES_EXECUTOR_URL:
+        return "Erro: URL do executor não configurada."
+
+    if not CODESPACES_EXECUTOR_TOKEN:
+        return "Erro: token do executor não configurado."
+
+    if not url.startswith("https://github.com/"):
+        return "Erro: informe uma URL HTTPS do GitHub."
+
+    payload = json.dumps({"url": url}).encode("utf-8")
+
+    request = urllib.request.Request(
+        CODESPACES_EXECUTOR_URL,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {CODESPACES_EXECUTOR_TOKEN}",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=150) as response:
+            return response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        return "Erro HTTP: " + str(error.code)
+    except Exception as error:
+        return "Erro de comunicação: " + str(error)
+
+
+if __name__ == "__main__":
+    mcp.run(transport="streamable-http")
