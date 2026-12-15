@@ -7,7 +7,7 @@ import urllib.error
 
 ROOT = Path(__file__).resolve().parent
 
-mcp = FastMCP("GitHub Codespaces MCP")
+mcp = FastMCP("GitHub Codespaces MCP", host="0.0.0.0", port=int(os.environ.get("PORT", "10000")))
 
 
 @mcp.tool()
