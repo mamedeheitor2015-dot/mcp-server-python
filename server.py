@@ -65,8 +65,7 @@ CODESPACES_EXECUTOR_URL = os.environ.get(
 
 CODESPACES_EXECUTOR_TOKEN = os.environ.get(
 "CODESPACES_EXECUTOR_TOKEN", ""
-        )
-)                                                                                                                                                                        if __name__ == "__main__":
+        )                                                                                                                                                                   if __name__ == "__main__":
 @mcp.tool()
 def executar_no_codespaces(url: str) -> str:
     """Envia um repositório GitHub ao executor Python no Codespaces."""
