@@ -64,7 +64,7 @@ CODESPACES_EXECUTOR_URL = os.environ.get(
     ).rstrip("/")
 
 CODESPACES_EXECUTOR_TOKEN = os.environ.get(
-        "CODESPACES_EXECUTOR_TOKEN", ""
+"CODESPACES_EXECUTOR_TOKEN", ""
         )
 )                                                                                                                                                                        if __name__ == "__main__":
 @mcp.tool()
