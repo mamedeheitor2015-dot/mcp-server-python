@@ -1,0 +1,11 @@
+#!/bin/bash
+read -rsp "FTZHMSd-WOWBkJxOyBcQnuxV8Thv8hgc1e-H--J6tTY" T; echo
+sudo chattr -i ~/.executor_token 2>/dev/null
+rm -f ~/.executor_token
+printf '%s' "$T" > ~/.executor_token
+chmod 400 ~/.executor_token
+pkill -f executor.py; sleep 1
+cd /workspaces/mcp-server-python
+env -u EXECUTOR_TOKEN nohup python3 executor.py > /tmp/executor.log 2>&1 &
+sleep 3
+curl -s -o /dev/null -w "teste: %{http_code} (400 = ok)\n" -X POST localhost:8000/execute -H "Authorization: Bearer $T" -d '{"url":"x"}'
